@@ -138,7 +138,7 @@
                         </div>
                     </div>
 
-                    <!-- Rilevamento GPS: Coordinate & Livello del Mare -->
+                    <!-- Rilevamento GPS: Coordinate -->
                     <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="text-xs font-extrabold text-blue-900 uppercase tracking-wide flex items-center gap-1.5">
@@ -146,19 +146,16 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                                 </svg>
-                                Posizione GPS & Quota Rilievo
+                                Coordinate GPS Rilievo
                             </span>
                             <div class="flex flex-wrap items-center gap-2 no-print">
                                 <button type="button" id="btn-get-coords" class="px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 active:scale-95 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5">
                                     <span>Acquisisci Coordinate</span>
                                 </button>
-                                <button type="button" id="btn-get-altitude" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 active:scale-95 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5">
-                                    <span>Acquisisci Livello Mare</span>
-                                </button>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div>
                                 <label for="gps_lat" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Latitudine</label>
                                 <input type="text" id="gps_lat" name="gps_lat" placeholder="Es. 41.77812" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white focus:border-blue-800 outline-none font-mono text-xs sm:text-sm font-semibold">
@@ -166,10 +163,6 @@
                             <div>
                                 <label for="gps_lon" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Longitudine</label>
                                 <input type="text" id="gps_lon" name="gps_lon" placeholder="Es. 13.34289" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white focus:border-blue-800 outline-none font-mono text-xs sm:text-sm font-semibold">
-                            </div>
-                            <div>
-                                <label for="gps_alt" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Livello del mare (m s.l.m.)</label>
-                                <input type="text" id="gps_alt" name="gps_alt" placeholder="Es. 415 m" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white focus:border-blue-800 outline-none font-mono text-xs sm:text-sm font-semibold">
                             </div>
                         </div>
                         <p id="gps-status-msg" class="text-[11px] text-slate-500 hidden"></p>
@@ -574,7 +567,7 @@
          */
         const CONFIG = {
             operatori: [
-                "ANZUINELLI", "CAROSI", "CIANGOLA", "DI CARLO",
+                "ANZUINELLI", "ASTOLFI", "CAROSI", "CIANGOLA", "DI CARLO",
                 "COMPAGNONE", "GIUSTINI", "MARIANANTONI", "POTENZIANI",
                 "RINALDI", "SCIOMMERI", "ZANGRILLI"
             ],
@@ -603,8 +596,9 @@
             sostegni: [1, 2, 3]
         };
 
-        const STORAGE_KEY = "scheda_rilievi_form_state_v3";
+        const STORAGE_KEY = "scheda_rilievi_form_state_v4";
         let attachedPhotos = []; // { id, dataUrl, width, height, caption, lat, lon }
+        let sostegnoPhotos = { 1: null, 2: null, 3: null }; // { dataUrl, width, height, lat, lon }
 
         /**
          * INIZIALIZZAZIONE ALL'AVVIO
@@ -747,6 +741,27 @@
                                 <input type="text" name="s${num}_collo" placeholder="Note / OK" class="mt-0.5 w-full h-9 px-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
                             </div>
                         </div>
+                        <!-- Foto Sostegno miniaturizzata -->
+                        <div class="pt-1.5 border-t border-slate-200 space-y-1.5">
+                            <div class="flex items-center justify-between gap-1.5">
+                                <span class="text-[10px] font-bold text-slate-500 uppercase">Foto Sostegno ${num}</span>
+                                <div class="flex items-center gap-1 no-print">
+                                    <label class="cursor-pointer px-2 py-1 rounded bg-blue-900 hover:bg-blue-800 text-white text-[10px] font-bold transition flex items-center gap-1" title="Scatta foto">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        </svg>
+                                        <span>Scatta</span>
+                                        <input type="file" accept="image/*" capture="environment" onchange="handleSostegnoPhotoUpload(${num}, event)" class="hidden">
+                                    </label>
+                                    <label class="cursor-pointer px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10px] font-bold transition" title="Scegli da galleria">
+                                        <span>Galleria</span>
+                                        <input type="file" accept="image/*" onchange="handleSostegnoPhotoUpload(${num}, event)" class="hidden">
+                                    </label>
+                                </div>
+                            </div>
+                            <div id="s${num}-photo-preview" class="hidden"></div>
+                        </div>
                     </div>
                 </div>
             `).join("");
@@ -857,7 +872,9 @@
                     () => {
                         form.reset();
                         attachedPhotos = [];
+                        sostegnoPhotos = { 1: null, 2: null, 3: null };
                         renderPhotosGrid();
+                        renderAllSostegnoPhotos();
                         localStorage.removeItem(STORAGE_KEY);
                         setDefaultDate();
                         saveToLocalStorage();
@@ -866,9 +883,8 @@
                 );
             });
 
-            // Pulsanti acquisizione Coordinate e Livello del mare
+            // Pulsante acquisizione Coordinate GPS
             document.getElementById("btn-get-coords").addEventListener("click", acquireGeneralCoordinates);
-            document.getElementById("btn-get-altitude").addEventListener("click", acquireGeneralAltitude);
 
             // Generazione PDF e Stampa
             document.getElementById("btn-generate-pdf").addEventListener("click", generatePDF);
@@ -943,28 +959,6 @@
             }
         }
 
-        async function acquireGeneralAltitude() {
-            showToast("Rilevamento quota s.l.m. in corso...");
-            try {
-                const coords = await requestDetailedGps();
-                if (coords.altitude !== null && coords.altitude !== undefined) {
-                    const altMeters = Math.round(coords.altitude);
-                    document.getElementById("gps_alt").value = `${altMeters} m`;
-                    const altAcc = coords.altitudeAccuracy ? ` (±${Math.round(coords.altitudeAccuracy)} m)` : "";
-                    setGpsStatus(`Livello del mare acquisito: ${altMeters} m s.l.m.${altAcc}`, false);
-                    saveToLocalStorage();
-                    showToast(`Quota acquisita: ${altMeters} m`);
-                } else {
-                    const msg = "Il ricevitore GPS del telefono non ha restituito l'altitudine (altitude null). Puoi inserirla manualmente.";
-                    setGpsStatus(msg, true);
-                    showModal("Altitudine non fornita dal GPS", msg, false);
-                }
-            } catch (errMsg) {
-                setGpsStatus(errMsg, true);
-                showModal("GPS non disponibile", errMsg, false);
-            }
-        }
-
         window.acquireSostegnoAltitude = async function(num) {
             showToast(`Rilevamento quota Sostegno ${num}...`);
             try {
@@ -973,8 +967,6 @@
                     const altMeters = Math.round(coords.altitude);
                     const input = document.querySelector(`input[name="s${num}_slm"]`);
                     if (input) input.value = `${altMeters} mt`;
-                    const altInputGen = document.getElementById("gps_alt");
-                    if (altInputGen && !altInputGen.value) altInputGen.value = `${altMeters} m`;
                     saveToLocalStorage();
                     showToast(`Sostegno ${num}: ${altMeters} mt s.l.m.`);
                 } else {
@@ -983,6 +975,68 @@
             } catch (errMsg) {
                 showModal("GPS non disponibile", errMsg, false);
             }
+        };
+
+        window.handleSostegnoPhotoUpload = async function(num, event) {
+            const file = (event.target.files || [])[0];
+            if (!file || !file.type.startsWith("image/")) return;
+            showToast(`Elaborazione foto Sostegno ${num}...`);
+            try {
+                const gpsPromise = getCurrentPositionAsync();
+                const compressed = await compressImage(file, 1000, 0.78);
+                const coords = await gpsPromise;
+                sostegnoPhotos[num] = {
+                    dataUrl: compressed.dataUrl,
+                    width: compressed.width,
+                    height: compressed.height,
+                    lat: coords ? coords.lat : "",
+                    lon: coords ? coords.lon : ""
+                };
+                renderSostegnoPhoto(num);
+                showToast(`Foto Sostegno ${num} allegata${coords ? " con GPS" : ""}`);
+            } catch (err) {
+                console.error("Errore foto sostegno:", err);
+                showModal("Errore Foto", "Impossibile elaborare la foto del sostegno.", false);
+            } finally {
+                event.target.value = "";
+            }
+        };
+
+        function renderSostegnoPhoto(num) {
+            const box = document.getElementById(`s${num}-photo-preview`);
+            if (!box) return;
+            const photo = sostegnoPhotos[num];
+            if (!photo) {
+                box.innerHTML = "";
+                box.classList.add("hidden");
+                return;
+            }
+            box.classList.remove("hidden");
+            const gpsStr = (photo.lat && photo.lon) ? `${photo.lat}, ${photo.lon}` : "GPS n/d";
+            box.innerHTML = `
+                <div class="flex items-center gap-2 p-1.5 rounded-lg bg-white border border-slate-200">
+                    <img src="${photo.dataUrl}" alt="Sostegno ${num}" class="w-12 h-12 rounded object-cover border border-slate-300 shrink-0 bg-slate-900">
+                    <div class="min-w-0 flex-1">
+                        <div class="text-[11px] font-bold text-slate-700 truncate">Foto allegata</div>
+                        <div class="text-[10px] font-mono text-emerald-700 truncate">${gpsStr}</div>
+                    </div>
+                    <button type="button" onclick="removeSostegnoPhoto(${num})" class="no-print p-1 rounded bg-red-100 hover:bg-red-200 text-red-700 shrink-0 transition" title="Rimuovi foto">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderAllSostegnoPhotos() {
+            [1, 2, 3].forEach(num => renderSostegnoPhoto(num));
+        }
+
+        window.removeSostegnoPhoto = function(num) {
+            sostegnoPhotos[num] = null;
+            renderSostegnoPhoto(num);
+            showToast(`Foto Sostegno ${num} rimossa`);
         };
 
         /**
@@ -1143,8 +1197,12 @@
                                 <span class="text-[11px] font-mono text-slate-500 truncate">
                                     ${gpsString || "Coordinate GPS non rilevate"}
                                 </span>
-                                <button type="button" onclick="refreshPhotoGps('${photo.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-[11px] font-bold shrink-0 transition">
-                                    Aggiorna GPS
+                                <button type="button" onclick="refreshPhotoGps('${photo.id}')" class="px-2.5 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-[11px] font-bold shrink-0 transition flex items-center gap-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-orange-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span>Acquisisci Coordinate</span>
                                 </button>
                             </div>
                         </div>
@@ -1167,15 +1225,16 @@
         window.refreshPhotoGps = async function(id) {
             const photo = attachedPhotos.find(p => p.id === id);
             if (!photo) return;
-            showToast("Rilevamento coordinate GPS...");
-            const coords = await getCurrentPositionAsync();
-            if (coords) {
-                photo.lat = coords.lat;
-                photo.lon = coords.lon;
+            showToast("Acquisizione coordinate GPS per la foto...");
+            try {
+                const coords = await requestDetailedGps();
+                photo.lat = coords.latitude.toFixed(5);
+                photo.lon = coords.longitude.toFixed(5);
                 renderPhotosGrid();
-                showToast("Coordinate GPS aggiornate");
-            } else {
-                showToast("GPS non disponibile o permesso negato");
+                showToast("Coordinate foto acquisite!");
+            } catch (errMsg) {
+                showToast(errMsg);
+                showModal("GPS non disponibile", errMsg, false);
             }
         };
 
@@ -1219,7 +1278,6 @@
                 idCriticita: getVal("id_criticita"),
                 gpsLat: getVal("gps_lat"),
                 gpsLon: getVal("gps_lon"),
-                gpsAlt: getVal("gps_alt"),
                 operatori,
                 emlstList,
                 nTerne: getVal("n_terne"),
@@ -1346,11 +1404,6 @@
                 doc.setFont("helvetica", "normal");
                 const coordStr = (d.gpsLat || d.gpsLon) ? `${d.gpsLat || "-"}, ${d.gpsLon || "-"}` : "-";
                 doc.text(coordStr, margin + 35, y + 11.5);
-
-                doc.setFont("helvetica", "bold");
-                doc.text("LIVELLO MARE:", margin + 110, y + 11.5);
-                doc.setFont("helvetica", "normal");
-                doc.text(d.gpsAlt || "-", margin + 138, y + 11.5);
 
                 doc.setFont("helvetica", "bold");
                 doc.text("OPERATORI:", margin + 3, y + 17.5);
@@ -1609,18 +1662,29 @@
                     y += noteH + 3;
                 }
 
-                // --- 6. ALLEGATI FOTOGRAFICI CON DIDASCALIA E GPS ---
-                if (attachedPhotos.length > 0) {
+                // --- 6. ALLEGATI FOTOGRAFICI (SOSTEGNI + DOCUMENTAZIONE GENERALE) ---
+                const allPdfPhotos = [];
+                [1, 2, 3].forEach(num => {
+                    if (sostegnoPhotos[num]) {
+                        allPdfPhotos.push({
+                            ...sostegnoPhotos[num],
+                            caption: `SOSTEGNO ${num}`
+                        });
+                    }
+                });
+                attachedPhotos.forEach(p => allPdfPhotos.push(p));
+
+                if (allPdfPhotos.length > 0) {
                     doc.addPage();
                     y = 12;
-                    drawSectionHeader(`6. Documentazione Fotografica (${attachedPhotos.length} foto)`);
+                    drawSectionHeader(`6. Documentazione Fotografica (${allPdfPhotos.length} foto)`);
                     y += 3;
 
                     const photoSlotH = 122;
                     const maxImgW = contentW - 6;
                     const maxImgH = 100;
 
-                    attachedPhotos.forEach((photo, idx) => {
+                    allPdfPhotos.forEach((photo, idx) => {
                         if (idx > 0 && idx % 2 === 0) {
                             doc.addPage();
                             y = 12;
