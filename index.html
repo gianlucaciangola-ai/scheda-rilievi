@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SCHEDA RILIEVI</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Libreria jsPDF per generazione PDF diretta su smartphone -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            background-color: #f1f5f9;
+        }
+
+        /* Card/Pulsanti selezionabili touch-friendly */
+        .custom-check:checked + div {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            border-color: #1e3a8a;
+            box-shadow: 0 2px 6px rgba(30, 58, 138, 0.28);
+        }
+
+        .custom-check-orange:checked + div {
+            background-color: #ea580c;
+            color: #ffffff;
+            border-color: #ea580c;
+            box-shadow: 0 2px 6px rgba(234, 88, 12, 0.28);
+        }
+
+        .phase-check:checked + span {
+            background-color: #ea580c;
+            color: #ffffff;
+            border-color: #ea580c;
+            font-weight: 700;
+        }
+
+        @media print {
+            body { background-color: #ffffff !important; font-size: 11px; }
+            .no-print { display: none !important; }
+            .print-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                margin-bottom: 10px !important;
+                break-inside: avoid;
+            }
+            main { padding: 0 !important; max-width: 100% !important; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-28">
+
+    <!-- BARRA SUPERIORE FISSA -->
+    <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b-4 border-orange-500 no-print">
+        <div class="max-w-4xl mx-auto px-3 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="bg-orange-500 p-2 rounded-lg text-slate-950 font-extrabold shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none">SCHEDA RILIEVI</h1>
+                    <p id="autosave-status" class="text-[11px] text-slate-300 mt-1 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+                        <span>Salvataggio automatico attivo</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" id="btn-reset" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition">
+                    Nuova Scheda / Svuota
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENITORE PRINCIPALE -->
+    <main class="max-w-4xl mx-auto px-3 sm:px-6 pt-4 space-y-5">
+        <form id="rilievi-form" class="space-y-5" autocomplete="off">
+
+            <!-- SEZIONE 1: DATI GENERALI E SQUADRA -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-card">
+                <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+                    <h2 class="font-bold text-sm sm:text-base uppercase tracking-wider flex items-center gap-2">
+                        <span class="bg-orange-500 text-slate-950 text-xs font-black px-2 py-0.5 rounded">1</span>
+                        Dati Generali & Squadra
+                    </h2>
+                </div>
+
+                <div class="p-4 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="data" class="block text-xs font-bold text-slate-600 uppercase mb-1">Data</label>
+                            <input type="date" id="data" name="data" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-800 focus:ring-2 focus:ring-blue-800/20 outline-none font-semibold text-sm">
+                        </div>
+                        <div>
+                            <label for="dorsale" class="block text-xs font-bold text-slate-600 uppercase mb-1">Dorsale</label>
+                            <input type="text" id="dorsale" name="dorsale" placeholder="Es. DORSALE NORD 20kV" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-800 focus:ring-2 focus:ring-blue-800/20 outline-none font-medium text-sm">
+                        </div>
+                        <div>
+                            <label for="id_criticita" class="block text-xs font-bold text-slate-600 uppercase mb-1">ID Criticità</label>
+                            <input type="text" id="id_criticita" name="id_criticita" placeholder="Es. CRIT-042" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-800 focus:ring-2 focus:ring-blue-800/20 outline-none font-medium text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Operatori selezionabili -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Operatori (Seleziona uno o più)</label>
+                        <div id="operatori-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+                        <div class="mt-2.5">
+                            <input type="text" id="altro_operatore" name="altro_operatore" placeholder="+ Altro operatore (facoltativo)" class="w-full h-10 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-800 outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Rilevamento GPS: Coordinate & Livello del Mare -->
+                    <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-blue-900 uppercase tracking-wide flex items-center gap-1.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                Posizione GPS & Quota Rilievo
+                            </span>
+                            <div class="flex flex-wrap items-center gap-2 no-print">
+                                <button type="button" id="btn-get-coords" class="px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 active:scale-95 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5">
+                                    <span>Acquisisci Coordinate</span>
+                                </button>
+                                <button type="button" id="btn-get-altitude" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 active:scale-95 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5">
+                                    <span>Acquisisci Livello Mare</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div>
+                                <label for="gps_lat" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Latitudine</label>
+                                <input type="text" id="gps_lat" name="gps_lat" placeholder="Es. 41.77812" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white focus:border-blue-800 outline-none font-mono text-xs sm:text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label for="gps_lon" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Longitudine</label>
+                                <input type="text" id="gps_lon" name="gps_lon" placeholder="Es. 13.34289" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white focus:border-blue-800 outline-none font-mono text-xs sm:text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label for="gps_alt" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Livello del mare (m s.l.m.)</label>
+                                <input type="text" id="gps_alt" name="gps_alt" placeholder="Es. 415 m" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white focus:border-blue-800 outline-none font-mono text-xs sm:text-sm font-semibold">
+                            </div>
+                        </div>
+                        <p id="gps-status-msg" class="text-[11px] text-slate-500 hidden"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEZIONE 2: CODICI INTERVENTO EMLST & TERNE -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-card">
+                <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+                    <h2 class="font-bold text-sm sm:text-base uppercase tracking-wider flex items-center gap-2">
+                        <span class="bg-orange-500 text-slate-950 text-xs font-black px-2 py-0.5 rounded">2</span>
+                        Codici Intervento EMLST & Terne
+                    </h2>
+                    <span class="text-xs text-slate-300">Seleziona codice e fasi</span>
+                </div>
+
+                <div class="p-4 space-y-3">
+                    <div id="emlst-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <label for="n_terne" class="text-sm font-bold text-slate-700 uppercase">N° Terne:</label>
+                        <input type="text" id="n_terne" name="n_terne" inputmode="numeric" placeholder="Es. 1, 2..." class="w-36 sm:w-44 h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-800 outline-none font-bold text-center text-base">
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEZIONE 3: VERIFICA STATO SOSTEGNO E CONDUTTORE -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-card">
+                <div class="bg-slate-800 text-white px-4 py-3">
+                    <h2 class="font-bold text-sm sm:text-base uppercase tracking-wider flex items-center gap-2">
+                        <span class="bg-orange-500 text-slate-950 text-xs font-black px-2 py-0.5 rounded">3</span>
+                        Verifica Stato Sostegno e Conduttore
+                    </h2>
+                </div>
+
+                <div class="p-4 space-y-4">
+                    <!-- Checkbox principale Verifica Stato Sostegno -->
+                    <label class="block cursor-pointer select-none">
+                        <input type="checkbox" id="verifica_stato_sostegno" name="verifica_stato_sostegno" class="sr-only custom-check-orange">
+                        <div class="p-3.5 rounded-xl border-2 border-slate-300 bg-slate-50 font-bold text-sm text-slate-700 flex items-center justify-between transition">
+                            <span>VERIFICA STATO SOSTEGNO</span>
+                            <span class="text-xs uppercase px-2.5 py-0.5 rounded bg-black/10">Spunta</span>
+                        </div>
+                    </label>
+
+                    <!-- PALO / TRALICCIO / CONDUTTORE -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <!-- Box PALO + Tipo palo -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                            <div class="flex items-center gap-2">
+                                <label class="flex items-center gap-2 font-extrabold text-sm text-blue-900 cursor-pointer shrink-0">
+                                    <input type="checkbox" id="tipo_palo" name="tipo_palo" class="w-5 h-5 rounded accent-blue-900">
+                                    <span>PALO</span>
+                                </label>
+                                <input type="text" id="tipo_palo_spec" name="tipo_palo_spec" placeholder="Tipo palo (CAC, Lamiera...)" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold focus:border-blue-800 outline-none">
+                            </div>
+                            <div>
+                                <label for="quota_targa" class="block text-[11px] font-bold text-slate-500 uppercase">Quota targa dal terreno (mt)</label>
+                                <input type="text" inputmode="decimal" id="quota_targa" name="quota_targa" placeholder="0.00" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label for="infissione" class="block text-[11px] font-bold text-slate-500 uppercase">Infissione (mt)</label>
+                                <input type="text" inputmode="decimal" id="infissione" name="infissione" placeholder="0.00" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm font-semibold">
+                            </div>
+                        </div>
+
+                        <!-- Box TRALICCIO -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                            <label class="flex items-center gap-2 font-extrabold text-sm text-blue-900 cursor-pointer">
+                                <input type="checkbox" id="tipo_traliccio" name="tipo_traliccio" class="w-5 h-5 rounded accent-blue-900">
+                                <span>TRALICCIO</span>
+                            </label>
+                            <div>
+                                <label for="altezza_corona" class="block text-[11px] font-bold text-slate-500 uppercase">Altezza corona da terra (mt)</label>
+                                <input type="text" inputmode="decimal" id="altezza_corona" name="altezza_corona" placeholder="0.00" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm font-semibold">
+                            </div>
+                            <div class="pt-1">
+                                <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                                    <input type="checkbox" id="scaletta_triangolare" name="scaletta_triangolare" class="w-4 h-4 rounded accent-orange-600">
+                                    <span class="text-xs font-bold text-slate-700">SCALETTA TRIANGOLARE</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Box CONDUTTORE -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                            <label class="flex items-center gap-2 font-extrabold text-sm text-blue-900 cursor-pointer">
+                                <input type="checkbox" id="check_conduttore" name="check_conduttore" class="w-5 h-5 rounded accent-blue-900">
+                                <span>CONDUTTORE</span>
+                            </label>
+                            <div>
+                                <label for="altezza_conduttore" class="block text-[11px] font-bold text-slate-500 uppercase">Altezza conduttore da terra (mt)</label>
+                                <input type="text" inputmode="decimal" id="altezza_conduttore" name="altezza_conduttore" placeholder="0.00" class="mt-1 w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm font-semibold">
+                            </div>
+                            <div class="pt-1">
+                                <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200 cursor-pointer">
+                                    <input type="checkbox" id="motosega_telescopica" name="motosega_telescopica" class="w-4 h-4 rounded accent-orange-600">
+                                    <span class="text-xs font-bold text-slate-700">MOTOSEGA TELESCOPICA</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tipo di Conduttore & Angolo delta -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="tipo_conduttore" class="block text-xs font-bold text-slate-600 uppercase mb-1">Tipo di Conduttore</label>
+                            <input type="text" id="tipo_conduttore" name="tipo_conduttore" placeholder="Es. Rame 35mm², Alluminio-Acciaio..." class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-800 outline-none text-sm font-medium">
+                        </div>
+                        <div>
+                            <label for="angolo_delta" class="block text-xs font-bold text-slate-600 uppercase mb-1">Angolo δ</label>
+                            <input type="text" id="angolo_delta" name="angolo_delta" placeholder="Es. 15°" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-800 outline-none text-sm font-medium">
+                        </div>
+                    </div>
+
+                    <!-- Armamento & Tipo -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Armamento</label>
+                            <div class="grid grid-cols-5 gap-1.5">
+                                <label class="cursor-pointer text-center">
+                                    <input type="checkbox" name="armamento" value="SS" class="sr-only custom-check">
+                                    <div class="py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm transition">SS</div>
+                                </label>
+                                <label class="cursor-pointer text-center">
+                                    <input type="checkbox" name="armamento" value="DS" class="sr-only custom-check">
+                                    <div class="py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm transition">DS</div>
+                                </label>
+                                <label class="cursor-pointer text-center">
+                                    <input type="checkbox" name="armamento" value="SA" class="sr-only custom-check">
+                                    <div class="py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm transition">SA</div>
+                                </label>
+                                <label class="cursor-pointer text-center">
+                                    <input type="checkbox" name="armamento" value="DA" class="sr-only custom-check">
+                                    <div class="py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm transition">DA</div>
+                                </label>
+                                <label class="cursor-pointer text-center">
+                                    <input type="checkbox" name="armamento" value="R" class="sr-only custom-check">
+                                    <div class="py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm transition">R</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Tipo</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="cursor-pointer text-center">
+                                    <input type="checkbox" name="tipo_armamento" value="NORMALE" class="sr-only custom-check">
+                                    <div class="py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm transition">NORMALE</div>
+                                </label>
+                                <label class="cursor-pointer text-center">
+                                    <input type="checkbox" name="tipo_armamento" value="ANTISALE" class="sr-only custom-check">
+                                    <div class="py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs sm:text-sm transition">ANTISALE</div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stato del conduttore -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Stato del Conduttore</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <label class="cursor-pointer text-center">
+                                <input type="radio" name="stato_conduttore" value="BUONO" class="sr-only custom-check">
+                                <div class="py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs transition">BUONO</div>
+                            </label>
+                            <label class="cursor-pointer text-center">
+                                <input type="radio" name="stato_conduttore" value="DISCRETO" class="sr-only custom-check">
+                                <div class="py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs transition">DISCRETO</div>
+                            </label>
+                            <label class="cursor-pointer text-center">
+                                <input type="radio" name="stato_conduttore" value="SUFFICIENTE" class="sr-only custom-check">
+                                <div class="py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs transition">SUFFICIENTE</div>
+                            </label>
+                            <label class="cursor-pointer text-center">
+                                <input type="radio" name="stato_conduttore" value="INSUFFICIENTE" class="sr-only custom-check-orange">
+                                <div class="py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs transition">INSUFFICIENTE</div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEZIONE 4: LOGISTICA, ACCESSIBILITA', COMPONENTI E MEZZI -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-card">
+                <div class="bg-slate-800 text-white px-4 py-3">
+                    <h2 class="font-bold text-sm sm:text-base uppercase tracking-wider flex items-center gap-2">
+                        <span class="bg-orange-500 text-slate-950 text-xs font-black px-2 py-0.5 rounded">4</span>
+                        Logistica, Accessibilità, Componenti e Mezzi
+                    </h2>
+                </div>
+
+                <div class="p-4 space-y-5">
+                    <!-- Accessibilità e Mese -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Accessibilità</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="cursor-pointer text-center">
+                                    <input type="checkbox" name="accessibilita" value="MEZZO" class="sr-only custom-check">
+                                    <div class="py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs transition">MEZZO</div>
+                                </label>
+                                <label class="cursor-pointer text-center">
+                                    <input type="checkbox" name="accessibilita" value="A PIEDI" class="sr-only custom-check">
+                                    <div class="py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs transition">A PIEDI</div>
+                                </label>
+                                <label class="cursor-pointer text-center">
+                                    <input type="checkbox" name="accessibilita" value="SEMINATO" class="sr-only custom-check">
+                                    <div class="py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs transition">SEMINATO</div>
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="mese_lavoro" class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Mese per effettuare lavoro</label>
+                            <select id="mese_lavoro" name="mese_lavoro" class="w-full h-10 px-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-800 outline-none text-sm font-semibold">
+                                <option value="">-- Seleziona Mese --</option>
+                                <option value="GENNAIO">GENNAIO</option>
+                                <option value="FEBBRAIO">FEBBRAIO</option>
+                                <option value="MARZO">MARZO</option>
+                                <option value="APRILE">APRILE</option>
+                                <option value="MAGGIO">MAGGIO</option>
+                                <option value="GIUGNO">GIUGNO</option>
+                                <option value="LUGLIO">LUGLIO</option>
+                                <option value="AGOSTO">AGOSTO</option>
+                                <option value="SETTEMBRE">SETTEMBRE</option>
+                                <option value="OTTOBRE">OTTOBRE</option>
+                                <option value="NOVEMBRE">NOVEMBRE</option>
+                                <option value="DICEMBRE">DICEMBRE</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Segnale e Nodi -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Segnale & Nodi</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <label class="cursor-pointer text-center">
+                                <input type="checkbox" name="comunicazioni" value="SEGNALE TELEFONICO OK" class="sr-only custom-check">
+                                <div class="py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs transition">SEGNALE TELEFONICO OK</div>
+                            </label>
+                            <label class="cursor-pointer text-center">
+                                <input type="checkbox" name="comunicazioni" value="SATELLITARE" class="sr-only custom-check">
+                                <div class="py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs transition">SATELLITARE</div>
+                            </label>
+                            <label class="cursor-pointer text-center">
+                                <input type="checkbox" name="comunicazioni" value="NODI CORRETTI" class="sr-only custom-check">
+                                <div class="py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 font-bold text-xs transition">NODI CORRETTI</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Scheda Intervento [1] - [9] -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Scheda Intervento</label>
+                        <div id="scheda-intervento-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+                    </div>
+
+                    <!-- Componenti e Verifiche Meccaniche + Note prima dei Mezzi -->
+                    <div class="space-y-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Componenti e Verifiche Meccaniche</label>
+                            <div id="componenti-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                        </div>
+                        <div>
+                            <label for="note_componenti" class="block text-xs font-bold text-slate-600 uppercase mb-1">Note componenti e verifiche meccaniche</label>
+                            <textarea id="note_componenti" name="note_componenti" rows="2" placeholder="Inserisci eventuali note o anomalie su componenti e verifiche meccaniche..." class="w-full p-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-800 outline-none text-xs sm:text-sm"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Mezzi e Attrezzature -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Mezzi e Attrezzature</label>
+                        <div id="mezzi-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEZIONE 5: RILIEVO SOSTEGNI (1 - 2 - 3) E CAMPATE -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-card">
+                <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+                    <h2 class="font-bold text-sm sm:text-base uppercase tracking-wider flex items-center gap-2">
+                        <span class="bg-orange-500 text-slate-950 text-xs font-black px-2 py-0.5 rounded">5</span>
+                        Rilievo Sostegni (1 - 2 - 3) e Campate
+                    </h2>
+                </div>
+
+                <div class="p-4 space-y-5">
+                    <!-- Campate 1-2 e 2-3 (SENZA Sezione/Calibro) -->
+                    <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-3">
+                        <div class="text-xs font-extrabold text-blue-900 uppercase tracking-wide">Dati Campate</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="campata_1_2" class="block text-xs font-bold text-slate-700 mb-1">Campata 1 - 2</label>
+                                <input type="text" id="campata_1_2" name="campata_1_2" placeholder="Es. 65 mt" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label for="campata_2_3" class="block text-xs font-bold text-slate-700 mb-1">Campata 2 - 3</label>
+                                <input type="text" id="campata_2_3" name="campata_2_3" placeholder="Es. 72 mt" class="w-full h-10 px-3 rounded-lg border border-slate-300 bg-white text-sm font-semibold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Schede dei 3 Sostegni -->
+                    <div id="sostegni-container" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+                    <!-- Note generali rilievo -->
+                    <div>
+                        <label for="note_rilievo" class="block text-xs font-bold text-slate-600 uppercase mb-1">Note generali rilievo</label>
+                        <textarea id="note_rilievo" name="note_rilievo" rows="3" placeholder="Inserisci eventuali osservazioni tecniche, ostacoli, proprietà private..." class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-800 outline-none text-sm"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEZIONE 6: DOCUMENTAZIONE FOTOGRAFICA CON GPS AUTOMATICO -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-card">
+                <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+                    <h2 class="font-bold text-sm sm:text-base uppercase tracking-wider flex items-center gap-2">
+                        <span class="bg-orange-500 text-slate-950 text-xs font-black px-2 py-0.5 rounded">6</span>
+                        Documentazione Fotografica
+                    </h2>
+                    <span id="photo-counter" class="text-xs font-bold bg-slate-700 px-2.5 py-0.5 rounded-full text-orange-400">0 foto</span>
+                </div>
+
+                <div class="p-4 space-y-4">
+                    <p class="text-xs text-slate-500">
+                        Scatta foto direttamente sul campo o selezionale dalla galleria. Le immagini vengono compresse automaticamente e georeferenziate con le coordinate GPS del dispositivo.
+                    </p>
+
+                    <!-- Pulsanti Fotocamera e Galleria -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 no-print">
+                        <label class="flex items-center justify-center gap-2.5 p-3.5 rounded-xl bg-blue-900 hover:bg-blue-800 active:scale-[0.99] text-white font-bold text-sm cursor-pointer shadow-sm transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span>Scatta Foto</span>
+                            <input type="file" id="input-camera" accept="image/*" capture="environment" class="hidden">
+                        </label>
+
+                        <label class="flex items-center justify-center gap-2.5 p-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 font-bold text-sm border-2 border-dashed border-slate-300 cursor-pointer transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-800" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <span>Scegli da Galleria</span>
+                            <input type="file" id="input-gallery" accept="image/*" multiple class="hidden">
+                        </label>
+                    </div>
+
+                    <!-- Indicatore caricamento foto -->
+                    <div id="photo-loading" class="hidden text-center py-3 text-xs font-bold text-blue-900 bg-blue-50 rounded-xl animate-pulse">
+                        Ottimizzazione immagine e rilevamento GPS in corso...
+                    </div>
+
+                    <!-- Griglia Anteprime Foto -->
+                    <div id="photos-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                </div>
+            </section>
+
+        </form>
+    </main>
+
+    <!-- BARRA AZIONI INFERIORE FISSA -->
+    <footer class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 p-3 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] no-print">
+        <div class="max-w-4xl mx-auto flex items-center gap-2.5">
+            <button type="button" id="btn-print" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs sm:text-sm border border-slate-300 flex items-center justify-center gap-1.5 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                <span>Stampa</span>
+            </button>
+            <button type="button" id="btn-generate-pdf" class="flex-1 py-3 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-orange-500/30 flex items-center justify-center gap-2 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>GENERA E SCARICA PDF</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- MODALE PERSONALIZZATA (NO ALERT/CONFIRM) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+            <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">Conferma</h3>
+            <p id="modal-message" class="text-sm text-slate-600 leading-relaxed"></p>
+            <div id="modal-actions" class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" id="modal-cancel" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Annulla</button>
+                <button type="button" id="modal-confirm" class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm">Conferma</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DI NOTIFICA -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-xl text-xs sm:text-sm font-semibold border border-slate-700 items-center gap-2 no-print">
+        <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+        <span id="toast-text">Operazione completata</span>
+    </div>
+
+    <script>
+        /**
+         * CONFIGURAZIONE DATI "SCHEDA RILIEVI"
+         */
+        const CONFIG = {
+            operatori: [
+                "ANZUINELLI", "CAROSI", "CIANGOLA", "DI CARLO",
+                "COMPAGNONE", "GIUSTINI", "MARIANANTONI", "POTENZIANI",
+                "RINALDI", "SCIOMMERI", "ZANGRILLI"
+            ],
+            emlst: [
+                { code: "EMLST 03", label: "SOSPESI" },
+                { code: "EMLST 04", label: "RIGIDO" },
+                { code: "EMLST 05", label: "AM VS SOSP" },
+                { code: "EMLST 06", label: "AM. VS RIG" },
+                { code: "EMLST 07", label: "PROTETTORI" },
+                { code: "EMLST 08", label: "TAG.RAMI" },
+                { code: "EMLST 09", label: "RIM.OGGETTI" },
+                { code: "EMLST 10", label: "RIL.MISURE" }
+            ],
+            schedaIntervento: [
+                "1", "2", "3", "4", "5 TIRANTE A.",
+                "6 PROLUNGHE A.", "7", "8 TIRANTE S.", "9 PROLUNGHE S."
+            ],
+            componenti: [
+                "CATENA CAPPA E PERNO", "BRIDA PER TIRANTE", "COPPIGLIA",
+                "PRESENZA DI RIGIDO", "LEGATURE", "EQUIPOTENZIALITA'"
+            ],
+            mezzi: [
+                "AUTOCESTELLO", "COMPLESSO DI SERVIZIO", "MOTOSEGA",
+                "DECESPUGLIATORE", "CARTELLI STRADALI"
+            ],
+            sostegni: [1, 2, 3]
+        };
+
+        const STORAGE_KEY = "scheda_rilievi_form_state_v3";
+        let attachedPhotos = []; // { id, dataUrl, width, height, caption, lat, lon }
+
+        /**
+         * INIZIALIZZAZIONE ALL'AVVIO
+         */
+        document.addEventListener("DOMContentLoaded", () => {
+            renderDynamicSections();
+            loadFromLocalStorage();
+            setDefaultDate();
+            setupEventListeners();
+        });
+
+        // Restituisce la data odierna locale in formato YYYY-MM-DD
+        function getTodayLocalISO() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, "0");
+            const day = String(now.getDate()).padStart(2, "0");
+            return `${year}-${month}-${day}`;
+        }
+
+        // Popola automaticamente la data odierna se il campo è vuoto
+        function setDefaultDate() {
+            const dateInput = document.getElementById("data");
+            if (dateInput && !dateInput.value) {
+                dateInput.value = getTodayLocalISO();
+            }
+        }
+
+        /**
+         * GENERAZIONE DINAMICA DELLE SEZIONI DEL MODULO
+         */
+        function renderDynamicSections() {
+            // 1. Elenco Operatori (11 pulsanti selezionabili)
+            const opGrid = document.getElementById("operatori-grid");
+            opGrid.innerHTML = CONFIG.operatori.map(op => `
+                <label class="cursor-pointer select-none">
+                    <input type="checkbox" name="operatori" value="${op}" class="sr-only custom-check">
+                    <div class="px-2.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 font-bold text-xs text-center truncate transition">
+                        ${op}
+                    </div>
+                </label>
+            `).join("");
+
+            // 2. Codici EMLST 03 - 10 + Fasi F1, F2, F3
+            const emlstContainer = document.getElementById("emlst-container");
+            emlstContainer.innerHTML = CONFIG.emlst.map((item, idx) => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+                    <label class="flex items-center gap-2.5 cursor-pointer select-none flex-1 min-w-0">
+                        <input type="checkbox" name="emlst_active_${idx}" data-code="${item.code}" class="w-5 h-5 rounded accent-blue-900 shrink-0">
+                        <div class="truncate">
+                            <div class="text-xs font-extrabold text-blue-950">${item.code}</div>
+                            <div class="text-xs font-semibold text-slate-600 truncate">${item.label}</div>
+                        </div>
+                    </label>
+                    <div class="flex items-center gap-1 shrink-0">
+                        ${["F1", "F2", "F3"].map(fase => `
+                            <label class="cursor-pointer select-none">
+                                <input type="checkbox" name="emlst_fase_${idx}" value="${fase}" class="sr-only phase-check">
+                                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-600 transition">
+                                    ${fase}
+                                </span>
+                            </label>
+                        `).join("")}
+                    </div>
+                </div>
+            `).join("");
+
+            // 4a. Scheda Intervento [1] - [9]
+            const schedaGrid = document.getElementById("scheda-intervento-grid");
+            schedaGrid.innerHTML = CONFIG.schedaIntervento.map(voce => `
+                <label class="cursor-pointer select-none text-center">
+                    <input type="checkbox" name="scheda_intervento" value="${voce}" class="sr-only custom-check">
+                    <div class="py-2.5 px-1.5 rounded-xl border border-slate-300 bg-slate-50 font-bold text-[11px] sm:text-xs leading-tight flex items-center justify-center min-h-[42px] transition">
+                        [${voce}]
+                    </div>
+                </label>
+            `).join("");
+
+            // 4b. Componenti e Verifiche Meccaniche
+            const compGrid = document.getElementById("componenti-grid");
+            compGrid.innerHTML = CONFIG.componenti.map(comp => `
+                <label class="cursor-pointer select-none text-center">
+                    <input type="checkbox" name="componenti" value="${comp}" class="sr-only custom-check">
+                    <div class="py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 font-bold text-[11px] sm:text-xs leading-tight flex items-center justify-center min-h-[42px] transition">
+                        ${comp}
+                    </div>
+                </label>
+            `).join("");
+
+            // 4c. Mezzi e Attrezzature
+            const mezziGrid = document.getElementById("mezzi-grid");
+            mezziGrid.innerHTML = CONFIG.mezzi.map(mezzo => `
+                <label class="cursor-pointer select-none text-center">
+                    <input type="checkbox" name="mezzi" value="${mezzo}" class="sr-only custom-check-orange">
+                    <div class="py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 font-bold text-[11px] sm:text-xs leading-tight flex items-center justify-center min-h-[42px] transition">
+                        ${mezzo}
+                    </div>
+                </label>
+            `).join("");
+
+            // 5. Dati sui tre Sostegni (SOSTEGNO 1, SOSTEGNO 2, SOSTEGNO 3)
+            const sostegniContainer = document.getElementById("sostegni-container");
+            sostegniContainer.innerHTML = CONFIG.sostegni.map(num => `
+                <div class="rounded-xl border-2 border-slate-200 bg-slate-50/70 overflow-hidden">
+                    <div class="bg-blue-900 text-white px-3.5 py-2 font-extrabold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-between">
+                        <span>SOSTEGNO ${num}</span>
+                        <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded">Rilievo</span>
+                    </div>
+                    <div class="p-3 space-y-2.5">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <label class="block text-[11px] font-bold text-slate-600 uppercase">Livello del mare</label>
+                                <button type="button" onclick="acquireSostegnoAltitude(${num})" class="no-print text-[10px] font-bold text-orange-700 hover:text-orange-800 bg-orange-100 hover:bg-orange-200 px-2 py-0.5 rounded transition">
+                                    + GPS slm
+                                </button>
+                            </div>
+                            <input type="text" inputmode="decimal" name="s${num}_slm" placeholder="Es. 340 mt" class="mt-0.5 w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-sm font-semibold">
+                        </div>
+                        <div class="grid grid-cols-1 gap-2 pt-1 border-t border-slate-200">
+                            <div class="flex items-center gap-2">
+                                <span class="w-16 text-xs font-extrabold text-orange-600 shrink-0">FASE 3</span>
+                                <input type="text" name="s${num}_f3" placeholder="Valore / note F3" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-medium">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-16 text-xs font-extrabold text-blue-800 shrink-0">FASE 2</span>
+                                <input type="text" name="s${num}_f2" placeholder="Valore / note F2" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-medium">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-16 text-xs font-extrabold text-slate-700 shrink-0">FASE 1</span>
+                                <input type="text" name="s${num}_f1" placeholder="Valore / note F1" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-medium">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase">Passo Mensola</label>
+                                <input type="text" name="s${num}_passo" placeholder="Es. 1.20" class="mt-0.5 w-full h-9 px-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase">Collo Morto</label>
+                                <input type="text" name="s${num}_collo" placeholder="Note / OK" class="mt-0.5 w-full h-9 px-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        /**
+         * SALVATAGGIO AUTOMATICO E RIPRISTINO DA LOCALSTORAGE
+         */
+        function saveToLocalStorage() {
+            try {
+                const form = document.getElementById("rilievi-form");
+                const state = {
+                    inputs: {},
+                    checkboxes: {},
+                    radios: {}
+                };
+
+                // Salva tutti gli input testuali, date, textarea, select
+                form.querySelectorAll("input[type='text'], input[type='date'], textarea, select").forEach(el => {
+                    const key = el.id || el.name;
+                    if (key) state.inputs[key] = el.value;
+                });
+
+                // Salva tutte le checkbox (distinguendo per name+value)
+                form.querySelectorAll("input[type='checkbox']").forEach(el => {
+                    const key = `${el.name}::${el.value}`;
+                    state.checkboxes[key] = el.checked;
+                });
+
+                // Salva tutti i radio button
+                form.querySelectorAll("input[type='radio']:checked").forEach(el => {
+                    state.radios[el.name] = el.value;
+                });
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+                const statusEl = document.getElementById("autosave-status");
+                if (statusEl) {
+                    const nowTime = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+                    statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span><span>Salvato automaticamente (${nowTime})</span>`;
+                }
+            } catch (e) {
+                console.warn("Impossibile salvare in localStorage:", e);
+            }
+        }
+
+        function loadFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const state = JSON.parse(raw);
+                const form = document.getElementById("rilievi-form");
+
+                if (state.inputs) {
+                    Object.entries(state.inputs).forEach(([key, val]) => {
+                        const el = document.getElementById(key) || form.querySelector(`[name="${key}"]`);
+                        if (el && val !== undefined) el.value = val;
+                    });
+                }
+
+                if (state.checkboxes) {
+                    form.querySelectorAll("input[type='checkbox']").forEach(el => {
+                        const key = `${el.name}::${el.value}`;
+                        if (key in state.checkboxes) {
+                            el.checked = Boolean(state.checkboxes[key]);
+                        }
+                    });
+                }
+
+                if (state.radios) {
+                    Object.entries(state.radios).forEach(([name, val]) => {
+                        const radio = form.querySelector(`input[type='radio'][name="${name}"][value="${val}"]`);
+                        if (radio) radio.checked = true;
+                    });
+                }
+            } catch (e) {
+                console.warn("Errore ripristino dati salvati:", e);
+            }
+        }
+
+        /**
+         * EVENT LISTENERS
+         */
+        function setupEventListeners() {
+            const form = document.getElementById("rilievi-form");
+
+            form.addEventListener("input", () => saveToLocalStorage());
+            form.addEventListener("change", (e) => {
+                // Se l'utente spunta una fase F1/F2/F3, attiva automaticamente anche la voce EMLST corrispondente
+                if (e.target.name && e.target.name.startsWith("emlst_fase_") && e.target.checked) {
+                    const idx = e.target.name.replace("emlst_fase_", "");
+                    const mainCheck = form.querySelector(`input[name="emlst_active_${idx}"]`);
+                    if (mainCheck) mainCheck.checked = true;
+                }
+                saveToLocalStorage();
+            });
+
+            // Caricamento foto da Fotocamera e Galleria
+            document.getElementById("input-camera").addEventListener("change", handlePhotoUpload);
+            document.getElementById("input-gallery").addEventListener("change", handlePhotoUpload);
+
+            // Reset modulo con conferma
+            document.getElementById("btn-reset").addEventListener("click", () => {
+                showModal(
+                    "Svuotare la scheda corrente?",
+                    "Tutti i dati compilati e le foto allegate verranno cancellati per iniziare una nuova scheda rilievi con la data odierna.",
+                    true,
+                    () => {
+                        form.reset();
+                        attachedPhotos = [];
+                        renderPhotosGrid();
+                        localStorage.removeItem(STORAGE_KEY);
+                        setDefaultDate();
+                        saveToLocalStorage();
+                        showToast("Scheda svuotata e data odierna impostata");
+                    }
+                );
+            });
+
+            // Pulsanti acquisizione Coordinate e Livello del mare
+            document.getElementById("btn-get-coords").addEventListener("click", acquireGeneralCoordinates);
+            document.getElementById("btn-get-altitude").addEventListener("click", acquireGeneralAltitude);
+
+            // Generazione PDF e Stampa
+            document.getElementById("btn-generate-pdf").addEventListener("click", generatePDF);
+            document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+            // Registrazione Service Worker PWA
+            if ("serviceWorker" in navigator) {
+                navigator.serviceWorker.register("./sw.js").catch(err => {
+                    console.warn("Service Worker non registrato:", err);
+                });
+            }
+        }
+
+        /**
+         * RILEVAMENTO GPS COMPLETO (COORDINATE + ALTITUDINE + MESSAGGI ERRORE CHIARI)
+         */
+        function requestDetailedGps() {
+            return new Promise((resolve, reject) => {
+                if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+                    reject("La pagina non è aperta su HTTPS (protocollo " + location.protocol + "). Installala come PWA da un indirizzo HTTPS per abilitare il GPS.");
+                    return;
+                }
+                if (!("geolocation" in navigator)) {
+                    reject("Geolocalizzazione non supportata da questo browser.");
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => resolve(pos.coords),
+                    (err) => {
+                        if (err.code === 1) {
+                            reject("Permesso posizione negato. Controlla nelle impostazioni del sito su Chrome che la Posizione sia consentita.");
+                        } else if (err.code === 2) {
+                            reject("Segnale GPS non disponibile. Verifica che la localizzazione del telefono sia attiva.");
+                        } else if (err.code === 3) {
+                            reject("Tempo scaduto nella ricerca del segnale GPS. Riprova all'aperto.");
+                        } else {
+                            reject("Errore GPS sconosciuto.");
+                        }
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    }
+                );
+            });
+        }
+
+        function setGpsStatus(msg, isError = false) {
+            const el = document.getElementById("gps-status-msg");
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove("hidden", "text-red-600", "text-emerald-700", "text-slate-600");
+            el.classList.add(isError ? "text-red-600" : "text-emerald-700");
+        }
+
+        async function acquireGeneralCoordinates() {
+            showToast("Rilevamento coordinate GPS in corso...");
+            try {
+                const coords = await requestDetailedGps();
+                const lat = coords.latitude.toFixed(6);
+                const lon = coords.longitude.toFixed(6);
+                document.getElementById("gps_lat").value = lat;
+                document.getElementById("gps_lon").value = lon;
+                const acc = coords.accuracy ? ` (precisione ~${Math.round(coords.accuracy)} m)` : "";
+                setGpsStatus(`Coordinate acquisite: ${lat}, ${lon}${acc}`, false);
+                saveToLocalStorage();
+                showToast("Coordinate GPS acquisite!");
+            } catch (errMsg) {
+                setGpsStatus(errMsg, true);
+                showModal("GPS non disponibile", errMsg, false);
+            }
+        }
+
+        async function acquireGeneralAltitude() {
+            showToast("Rilevamento quota s.l.m. in corso...");
+            try {
+                const coords = await requestDetailedGps();
+                if (coords.altitude !== null && coords.altitude !== undefined) {
+                    const altMeters = Math.round(coords.altitude);
+                    document.getElementById("gps_alt").value = `${altMeters} m`;
+                    const altAcc = coords.altitudeAccuracy ? ` (±${Math.round(coords.altitudeAccuracy)} m)` : "";
+                    setGpsStatus(`Livello del mare acquisito: ${altMeters} m s.l.m.${altAcc}`, false);
+                    saveToLocalStorage();
+                    showToast(`Quota acquisita: ${altMeters} m`);
+                } else {
+                    const msg = "Il ricevitore GPS del telefono non ha restituito l'altitudine (altitude null). Puoi inserirla manualmente.";
+                    setGpsStatus(msg, true);
+                    showModal("Altitudine non fornita dal GPS", msg, false);
+                }
+            } catch (errMsg) {
+                setGpsStatus(errMsg, true);
+                showModal("GPS non disponibile", errMsg, false);
+            }
+        }
+
+        window.acquireSostegnoAltitude = async function(num) {
+            showToast(`Rilevamento quota Sostegno ${num}...`);
+            try {
+                const coords = await requestDetailedGps();
+                if (coords.altitude !== null && coords.altitude !== undefined) {
+                    const altMeters = Math.round(coords.altitude);
+                    const input = document.querySelector(`input[name="s${num}_slm"]`);
+                    if (input) input.value = `${altMeters} mt`;
+                    const altInputGen = document.getElementById("gps_alt");
+                    if (altInputGen && !altInputGen.value) altInputGen.value = `${altMeters} m`;
+                    saveToLocalStorage();
+                    showToast(`Sostegno ${num}: ${altMeters} mt s.l.m.`);
+                } else {
+                    showModal("Altitudine non disponibile", "Il GPS del dispositivo non ha rilevato l'altitudine in questo momento. Inseriscila manualmente.", false);
+                }
+            } catch (errMsg) {
+                showModal("GPS non disponibile", errMsg, false);
+            }
+        };
+
+        /**
+         * GEOLOCALIZZAZIONE GPS NON BLOCCANTE PER LE FOTO
+         */
+        function getCurrentPositionAsync() {
+            return new Promise((resolve) => {
+                if (!("geolocation" in navigator)) {
+                    resolve(null);
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        resolve({
+                            lat: pos.coords.latitude.toFixed(5),
+                            lon: pos.coords.longitude.toFixed(5)
+                        });
+                    },
+                    () => resolve(null),
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 6000,
+                        maximumAge: 30000
+                    }
+                );
+            });
+        }
+
+        /**
+         * GESTIONE FOTO CON COMPRESSIONE CANVAS E GPS
+         */
+        async function handlePhotoUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+
+            const loader = document.getElementById("photo-loading");
+            loader.classList.remove("hidden");
+
+            try {
+                const gpsPromise = getCurrentPositionAsync();
+                const compressedList = [];
+
+                for (const file of files) {
+                    if (!file.type.startsWith("image/")) continue;
+                    const compressed = await compressImage(file, 1200, 0.78);
+                    compressedList.push(compressed);
+                }
+
+                const coords = await gpsPromise;
+
+                for (const compressed of compressedList) {
+                    attachedPhotos.push({
+                        id: Date.now() + Math.random().toString(36).substring(2, 7),
+                        dataUrl: compressed.dataUrl,
+                        width: compressed.width,
+                        height: compressed.height,
+                        caption: "",
+                        lat: coords ? coords.lat : "",
+                        lon: coords ? coords.lon : ""
+                    });
+                }
+
+                renderPhotosGrid();
+                const gpsTag = coords ? " con coordinate GPS" : "";
+                showToast(`${compressedList.length} ${compressedList.length === 1 ? "foto aggiunta" : "foto aggiunte"}${gpsTag}`);
+            } catch (err) {
+                console.error("Errore elaborazione foto:", err);
+                showModal("Errore Foto", "Non è stato possibile elaborare una delle immagini selezionate.", false);
+            } finally {
+                loader.classList.add("hidden");
+                event.target.value = "";
+            }
+        }
+
+        function compressImage(file, maxSide, quality) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+
+                        if (w > maxSide || h > maxSide) {
+                            if (w > h) {
+                                h = Math.round((h * maxSide) / w);
+                                w = maxSide;
+                            } else {
+                                w = Math.round((w * maxSide) / h);
+                                h = maxSide;
+                            }
+                        }
+
+                        const canvas = document.createElement("canvas");
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, w, h);
+
+                        resolve({
+                            dataUrl: canvas.toDataURL("image/jpeg", quality),
+                            width: w,
+                            height: h
+                        });
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function formatGpsText(photo) {
+            if (photo.lat && photo.lon) {
+                return `Lat: ${photo.lat}, Lon: ${photo.lon}`;
+            }
+            return "";
+        }
+
+        function renderPhotosGrid() {
+            const grid = document.getElementById("photos-grid");
+            const counter = document.getElementById("photo-counter");
+            counter.textContent = `${attachedPhotos.length} foto`;
+
+            if (attachedPhotos.length === 0) {
+                grid.innerHTML = "";
+                return;
+            }
+
+            grid.innerHTML = attachedPhotos.map((photo, index) => {
+                const gpsString = formatGpsText(photo);
+                return `
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden shadow-xs flex flex-col">
+                        <div class="relative aspect-4/3 bg-slate-900">
+                            <img src="${photo.dataUrl}" alt="Foto ${index + 1}" class="w-full h-full object-contain">
+                            <span class="absolute top-2 left-2 bg-slate-900/85 text-white text-[11px] font-bold px-2 py-0.5 rounded-md">
+                                Foto #${index + 1}
+                            </span>
+                            ${gpsString ? `
+                                <span class="absolute bottom-2 left-2 bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md flex items-center gap-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    ${gpsString}
+                                </span>
+                            ` : ""}
+                            <button type="button" onclick="removePhoto('${photo.id}')" class="no-print absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white p-1.5 rounded-lg shadow-md active:scale-95 transition" title="Elimina foto">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="p-2.5 bg-white border-t border-slate-200 space-y-2">
+                            <input type="text" value="${photo.caption.replace(/"/g, '&quot;')}" oninput="updatePhotoCaption('${photo.id}', this.value)" placeholder="Didascalia foto (es. Dettaglio Sostegno 2)..." class="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-800 outline-none text-xs font-medium">
+                            <div class="flex items-center justify-between gap-2 no-print">
+                                <span class="text-[11px] font-mono text-slate-500 truncate">
+                                    ${gpsString || "Coordinate GPS non rilevate"}
+                                </span>
+                                <button type="button" onclick="refreshPhotoGps('${photo.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-[11px] font-bold shrink-0 transition">
+                                    Aggiorna GPS
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.removePhoto = function(id) {
+            attachedPhotos = attachedPhotos.filter(p => p.id !== id);
+            renderPhotosGrid();
+            showToast("Foto eliminata");
+        };
+
+        window.updatePhotoCaption = function(id, text) {
+            const photo = attachedPhotos.find(p => p.id === id);
+            if (photo) photo.caption = text;
+        };
+
+        window.refreshPhotoGps = async function(id) {
+            const photo = attachedPhotos.find(p => p.id === id);
+            if (!photo) return;
+            showToast("Rilevamento coordinate GPS...");
+            const coords = await getCurrentPositionAsync();
+            if (coords) {
+                photo.lat = coords.lat;
+                photo.lon = coords.lon;
+                renderPhotosGrid();
+                showToast("Coordinate GPS aggiornate");
+            } else {
+                showToast("GPS non disponibile o permesso negato");
+            }
+        };
+
+        /**
+         * RACCOLTA STRUTTURATA DEI DATI DAL MODULO
+         */
+        function collectFormData() {
+            const form = document.getElementById("rilievi-form");
+            const getVal = (id) => (document.getElementById(id)?.value || "").trim();
+            const getCheckedValues = (name) => Array.from(form.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value);
+            const isChecked = (id) => Boolean(document.getElementById(id)?.checked);
+
+            const operatori = getCheckedValues("operatori");
+            const altroOp = getVal("altro_operatore");
+            if (altroOp) operatori.push(altroOp);
+
+            const emlstList = CONFIG.emlst.map((item, idx) => {
+                const active = form.querySelector(`input[name="emlst_active_${idx}"]`)?.checked || false;
+                const fasi = getCheckedValues(`emlst_fase_${idx}`);
+                return {
+                    code: item.code,
+                    label: item.label,
+                    active: active || fasi.length > 0,
+                    fasi
+                };
+            });
+
+            const sostegniData = CONFIG.sostegni.map(num => ({
+                num,
+                slm: form.querySelector(`input[name="s${num}_slm"]`)?.value.trim() || "-",
+                f3: form.querySelector(`input[name="s${num}_f3"]`)?.value.trim() || "-",
+                f2: form.querySelector(`input[name="s${num}_f2"]`)?.value.trim() || "-",
+                f1: form.querySelector(`input[name="s${num}_f1"]`)?.value.trim() || "-",
+                passo: form.querySelector(`input[name="s${num}_passo"]`)?.value.trim() || "-",
+                collo: form.querySelector(`input[name="s${num}_collo"]`)?.value.trim() || "-"
+            }));
+
+            return {
+                data: getVal("data"),
+                dorsale: getVal("dorsale"),
+                idCriticita: getVal("id_criticita"),
+                gpsLat: getVal("gps_lat"),
+                gpsLon: getVal("gps_lon"),
+                gpsAlt: getVal("gps_alt"),
+                operatori,
+                emlstList,
+                nTerne: getVal("n_terne"),
+                verificaStatoSostegno: isChecked("verifica_stato_sostegno"),
+                palo: {
+                    checked: isChecked("tipo_palo"),
+                    tipoSpec: getVal("tipo_palo_spec"),
+                    quotaTarga: getVal("quota_targa"),
+                    infissione: getVal("infissione")
+                },
+                traliccio: {
+                    checked: isChecked("tipo_traliccio"),
+                    altezzaCorona: getVal("altezza_corona"),
+                    scaletta: isChecked("scaletta_triangolare")
+                },
+                conduttoreBox: {
+                    checked: isChecked("check_conduttore"),
+                    altezzaConduttore: getVal("altezza_conduttore"),
+                    motosegaTelescopica: isChecked("motosega_telescopica")
+                },
+                tipoConduttore: getVal("tipo_conduttore"),
+                angoloDelta: getVal("angolo_delta"),
+                armamento: getCheckedValues("armamento"),
+                tipoArmamento: getCheckedValues("tipo_armamento"),
+                statoConduttore: getCheckedValues("stato_conduttore")[0] || "-",
+                accessibilita: getCheckedValues("accessibilita"),
+                meseLavoro: getVal("mese_lavoro"),
+                comunicazioni: getCheckedValues("comunicazioni"),
+                schedaIntervento: getCheckedValues("scheda_intervento"),
+                componenti: getCheckedValues("componenti"),
+                noteComponenti: getVal("note_componenti"),
+                mezzi: getCheckedValues("mezzi"),
+                campata12: getVal("campata_1_2"),
+                campata23: getVal("campata_2_3"),
+                sostegniData,
+                noteRilievo: getVal("note_rilievo")
+            };
+        }
+
+        /**
+         * GENERAZIONE PDF A4 COMPLETA TRAMITE jsPDF
+         */
+        async function generatePDF() {
+            try {
+                if (!window.jspdf || !window.jspdf.jsPDF) {
+                    showModal("Errore Libreria", "Impossibile caricare il generatore PDF. Controlla la connessione internet.", false);
+                    return;
+                }
+
+                showToast("Generazione PDF in corso...");
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+                const d = collectFormData();
+
+                const pageW = 210;
+                const pageH = 297;
+                const margin = 10;
+                const contentW = pageW - margin * 2;
+                let y = 10;
+
+                const navy = [15, 23, 42];
+                const blue = [30, 58, 138];
+                const orange = [234, 88, 12];
+                const lightBg = [241, 245, 249];
+                const borderCol = [203, 213, 225];
+                const darkText = [15, 23, 42];
+
+                const drawSectionHeader = (title) => {
+                    if (y > pageH - 25) {
+                        doc.addPage();
+                        y = 12;
+                    }
+                    doc.setFillColor(...navy);
+                    doc.rect(margin, y, contentW, 6.5, "F");
+                    doc.setFillColor(...orange);
+                    doc.rect(margin, y, 2.5, 6.5, "F");
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(8.5);
+                    doc.text(title.toUpperCase(), margin + 4.5, y + 4.5);
+                    y += 6.5;
+                    // Reset immediato colore testo scuro dopo ogni header
+                    doc.setTextColor(...darkText);
+                };
+
+                // --- INTESTAZIONE DOCUMENTO (SENZA 2026 E SENZA INTERNAL) ---
+                doc.setFillColor(...navy);
+                doc.rect(margin, y, contentW, 13, "F");
+                doc.setFillColor(...orange);
+                doc.rect(margin, y + 11.5, contentW, 1.5, "F");
+
+                doc.setTextColor(255, 255, 255);
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(14);
+                doc.text("SCHEDA RILIEVI", margin + 4, y + 8);
+                y += 16;
+
+                // --- 1. DATI GENERALI ---
+                drawSectionHeader("1. Dati Generali e Squadra Operativa");
+                doc.setDrawColor(...borderCol);
+                doc.setFillColor(...lightBg);
+                doc.rect(margin, y, contentW, 24, "FD");
+
+                doc.setTextColor(...darkText);
+                doc.setFontSize(8.5);
+
+                doc.setFont("helvetica", "bold");
+                doc.text("DATA:", margin + 3, y + 5.5);
+                doc.setFont("helvetica", "normal");
+                doc.text(d.data || "-", margin + 15, y + 5.5);
+
+                doc.setFont("helvetica", "bold");
+                doc.text("DORSALE:", margin + 52, y + 5.5);
+                doc.setFont("helvetica", "normal");
+                doc.text((d.dorsale || "-").substring(0, 28), margin + 70, y + 5.5);
+
+                doc.setFont("helvetica", "bold");
+                doc.text("ID CRITICITA':", margin + 132, y + 5.5);
+                doc.setFont("helvetica", "normal");
+                doc.text((d.idCriticita || "-").substring(0, 20), margin + 156, y + 5.5);
+
+                doc.setFont("helvetica", "bold");
+                doc.text("COORDINATE GPS:", margin + 3, y + 11.5);
+                doc.setFont("helvetica", "normal");
+                const coordStr = (d.gpsLat || d.gpsLon) ? `${d.gpsLat || "-"}, ${d.gpsLon || "-"}` : "-";
+                doc.text(coordStr, margin + 35, y + 11.5);
+
+                doc.setFont("helvetica", "bold");
+                doc.text("LIVELLO MARE:", margin + 110, y + 11.5);
+                doc.setFont("helvetica", "normal");
+                doc.text(d.gpsAlt || "-", margin + 138, y + 11.5);
+
+                doc.setFont("helvetica", "bold");
+                doc.text("OPERATORI:", margin + 3, y + 17.5);
+                doc.setFont("helvetica", "normal");
+                const opText = d.operatori.length ? d.operatori.join(", ") : "Nessuno selezionato";
+                const splitOp = doc.splitTextToSize(opText, contentW - 28);
+                doc.text(splitOp[0], margin + 25, y + 17.5);
+                if (splitOp[1]) doc.text(splitOp[1], margin + 25, y + 21.5);
+                y += 27;
+
+                // --- 2. CODICI INTERVENTO EMLST & TERNE ---
+                drawSectionHeader("2. Codici Intervento EMLST e Terne");
+                const colW = contentW / 4;
+                const rowH = 11;
+
+                d.emlstList.forEach((item, idx) => {
+                    const col = idx % 4;
+                    const row = Math.floor(idx / 4);
+                    const cellX = margin + col * colW;
+                    const cellY = y + row * rowH;
+
+                    doc.setDrawColor(...borderCol);
+                    if (item.active) {
+                        doc.setFillColor(255, 247, 237);
+                    } else {
+                        doc.setFillColor(255, 255, 255);
+                    }
+                    doc.rect(cellX, cellY, colW, rowH, "FD");
+
+                    doc.setFontSize(7.5);
+                    doc.setFont("helvetica", "bold");
+                    doc.setTextColor(item.active ? orange[0] : 51, item.active ? orange[1] : 65, item.active ? orange[2] : 85);
+                    doc.text(`${item.active ? "[X]" : "[ ]"} ${item.code} ${item.label}`, cellX + 2, cellY + 4.5);
+
+                    doc.setFontSize(7.5);
+                    doc.setFont("helvetica", item.fasi.length ? "bold" : "normal");
+                    doc.setTextColor(...darkText);
+                    const fasiStr = ["F1", "F2", "F3"].map(f => item.fasi.includes(f) ? `[${f}]` : f).join(" - ");
+                    doc.text(`Fasi: ${fasiStr}`, cellX + 2, cellY + 9);
+                });
+
+                y += rowH * 2;
+                doc.setFillColor(...lightBg);
+                doc.rect(margin, y, contentW, 6.5, "FD");
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(8);
+                doc.setTextColor(...darkText);
+                doc.text(`N° TERNE: ${d.nTerne || "-"}`, margin + 3, y + 4.5);
+                y += 9;
+
+                // --- 3. VERIFICA STATO SOSTEGNO E CONDUTTORE ---
+                drawSectionHeader("3. Verifica Stato Sostegno e Conduttore");
+                doc.setDrawColor(...borderCol);
+                doc.setFillColor(255, 255, 255);
+                doc.rect(margin, y, contentW, 37, "FD");
+
+                doc.setTextColor(...darkText);
+                doc.setFontSize(8);
+                doc.setFont("helvetica", "bold");
+                doc.text(`${d.verificaStatoSostegno ? "[X]" : "[ ]"} VERIFICA STATO SOSTEGNO`, margin + 3, y + 4.8);
+
+                const boxW = contentW / 3;
+                const subY = y + 7;
+                doc.setDrawColor(...borderCol);
+                doc.line(margin, subY, margin + contentW, subY);
+                doc.line(margin + boxW, subY, margin + boxW, subY + 18.5);
+                doc.line(margin + boxW * 2, subY, margin + boxW * 2, subY + 18.5);
+                doc.line(margin, subY + 18.5, margin + contentW, subY + 18.5);
+
+                doc.setFontSize(7.5);
+                doc.setTextColor(...darkText);
+
+                // Colonna 1: Palo + Tipo palo
+                doc.setFont("helvetica", "bold");
+                doc.text(`${d.palo.checked ? "[X]" : "[ ]"} PALO`, margin + 2, subY + 4);
+                doc.setFont("helvetica", "normal");
+                doc.text(`Tipo palo: ${(d.palo.tipoSpec || "-").substring(0, 26)}`, margin + 2, subY + 8.3);
+                doc.text(`Quota targa: ${d.palo.quotaTarga || "-"} mt`, margin + 2, subY + 12.6);
+                doc.text(`Infissione: ${d.palo.infissione || "-"} mt`, margin + 2, subY + 16.9);
+
+                // Colonna 2: Traliccio
+                doc.setFont("helvetica", "bold");
+                doc.text(`${d.traliccio.checked ? "[X]" : "[ ]"} TRALICCIO`, margin + boxW + 2, subY + 4);
+                doc.setFont("helvetica", "normal");
+                doc.text(`Alt. corona: ${d.traliccio.altezzaCorona || "-"} mt`, margin + boxW + 2, subY + 8.8);
+                doc.text(`${d.traliccio.scaletta ? "[X]" : "[ ]"} Scaletta triangolare`, margin + boxW + 2, subY + 13.5);
+
+                // Colonna 3: Conduttore
+                doc.setFont("helvetica", "bold");
+                doc.text(`${d.conduttoreBox.checked ? "[X]" : "[ ]"} CONDUTTORE`, margin + boxW * 2 + 2, subY + 4);
+                doc.setFont("helvetica", "normal");
+                doc.text(`Alt. conduttore: ${d.conduttoreBox.altezzaConduttore || "-"} mt`, margin + boxW * 2 + 2, subY + 8.8);
+                doc.text(`${d.conduttoreBox.motosegaTelescopica ? "[X]" : "[ ]"} Motosega telescopica`, margin + boxW * 2 + 2, subY + 13.5);
+
+                // Dettagli riga inferiore Sezione 3
+                const detY = subY + 22.8;
+                doc.setTextColor(...darkText);
+                doc.setFont("helvetica", "bold");
+                doc.text("Tipo Conduttore:", margin + 3, detY);
+                doc.setFont("helvetica", "normal");
+                doc.text(`${(d.tipoConduttore || "-").substring(0, 24)}`, margin + 27, detY);
+
+                doc.setFont("helvetica", "bold");
+                doc.text("Armamento:", margin + 74, detY);
+                doc.setFont("helvetica", "normal");
+                doc.text(`${d.armamento.join(", ") || "-"} (${d.tipoArmamento.join(", ") || "-"})`, margin + 92, detY);
+
+                doc.setFont("helvetica", "bold");
+                doc.text("Angolo d:", margin + 155, detY);
+                doc.setFont("helvetica", "normal");
+                doc.text(`${d.angoloDelta || "-"}`, margin + 170, detY);
+
+                doc.setFont("helvetica", "bold");
+                doc.text("Stato Conduttore:", margin + 3, detY + 4.8);
+                doc.setFont("helvetica", "normal");
+                doc.text(d.statoConduttore, margin + 30, detY + 4.8);
+
+                y += 39.5;
+
+                // --- 4. LOGISTICA, ACCESSIBILITA', COMPONENTI E MEZZI ---
+                drawSectionHeader("4. Logistica, Accessibilita', Componenti e Mezzi");
+                const noteCompLines = d.noteComponenti ? doc.splitTextToSize(d.noteComponenti, contentW - 36) : [];
+                const sec4H = noteCompLines.length > 0 ? 27 + noteCompLines.length * 4 : 27;
+
+                doc.setDrawColor(...borderCol);
+                doc.setFillColor(...lightBg);
+                doc.rect(margin, y, contentW, sec4H, "FD");
+
+                doc.setFontSize(7.5);
+                doc.setTextColor(...darkText);
+
+                let curY4 = y + 4.5;
+                doc.setFont("helvetica", "bold");
+                doc.text("Accessibilita':", margin + 3, curY4);
+                doc.setFont("helvetica", "normal");
+                doc.text(`${d.accessibilita.join(", ") || "-"}    |    Mese lavoro: ${d.meseLavoro || "-"}`, margin + 23, curY4);
+
+                curY4 += 5;
+                doc.setFont("helvetica", "bold");
+                doc.text("Segnale / Nodi:", margin + 3, curY4);
+                doc.setFont("helvetica", "normal");
+                doc.text(d.comunicazioni.join(", ") || "-", margin + 25, curY4);
+
+                curY4 += 5;
+                doc.setFont("helvetica", "bold");
+                doc.text("Scheda Intervento:", margin + 3, curY4);
+                doc.setFont("helvetica", "normal");
+                doc.text(d.schedaIntervento.map(v => `[${v}]`).join(" ") || "-", margin + 30, curY4);
+
+                curY4 += 5;
+                doc.setFont("helvetica", "bold");
+                doc.text("Componenti:", margin + 3, curY4);
+                doc.setFont("helvetica", "normal");
+                doc.text(d.componenti.join(", ") || "-", margin + 22, curY4);
+
+                if (noteCompLines.length > 0) {
+                    curY4 += 4.5;
+                    doc.setFont("helvetica", "bold");
+                    doc.text("Note Componenti:", margin + 3, curY4);
+                    doc.setFont("helvetica", "normal");
+                    doc.text(noteCompLines, margin + 31, curY4);
+                    curY4 += (noteCompLines.length - 1) * 4;
+                }
+
+                curY4 += 5;
+                doc.setFont("helvetica", "bold");
+                doc.text("Mezzi / Attrezz.:", margin + 3, curY4);
+                doc.setFont("helvetica", "normal");
+                doc.text(d.mezzi.join(", ") || "-", margin + 27, curY4);
+
+                y += sec4H + 2.5;
+
+                // --- 5. RILIEVO SOSTEGNI (1 - 2 - 3) E CAMPATE ---
+                drawSectionHeader("5. Rilievo Sostegni (1 - 2 - 3) e Campate");
+
+                doc.setDrawColor(...borderCol);
+                doc.setFillColor(239, 246, 255);
+                doc.rect(margin, y, contentW, 7, "FD");
+                doc.setFontSize(8);
+                doc.setFont("helvetica", "bold");
+                doc.setTextColor(...blue);
+                doc.text(`CAMPATA 1-2: ${d.campata12 || "-"}          |          CAMPATA 2-3: ${d.campata23 || "-"}`, margin + 3, y + 4.8);
+                y += 7;
+
+                const sColW = contentW / 3;
+                const sBoxH = 38;
+                d.sostegniData.forEach((s, i) => {
+                    const sx = margin + i * sColW;
+                    doc.setDrawColor(...borderCol);
+                    doc.setFillColor(255, 255, 255);
+                    doc.rect(sx, y, sColW, sBoxH, "FD");
+
+                    doc.setFillColor(...blue);
+                    doc.rect(sx, y, sColW, 6, "F");
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(8);
+                    doc.text(`SOSTEGNO ${s.num}`, sx + sColW / 2, y + 4.2, { align: "center" });
+
+                    doc.setTextColor(...darkText);
+                    doc.setFontSize(7.5);
+                    let sy = y + 10.5;
+                    doc.setFont("helvetica", "bold");
+                    doc.text("Liv. Mare: ", sx + 2.5, sy);
+                    doc.setFont("helvetica", "normal");
+                    doc.text(`${s.slm}`, sx + 18, sy);
+
+                    sy += 5.5;
+                    doc.setFont("helvetica", "bold");
+                    doc.text("FASE 3: ", sx + 2.5, sy);
+                    doc.setFont("helvetica", "normal");
+                    doc.text(`${s.f3}`, sx + 16, sy);
+
+                    sy += 5;
+                    doc.setFont("helvetica", "bold");
+                    doc.text("FASE 2: ", sx + 2.5, sy);
+                    doc.setFont("helvetica", "normal");
+                    doc.text(`${s.f2}`, sx + 16, sy);
+
+                    sy += 5;
+                    doc.setFont("helvetica", "bold");
+                    doc.text("FASE 1: ", sx + 2.5, sy);
+                    doc.setFont("helvetica", "normal");
+                    doc.text(`${s.f1}`, sx + 16, sy);
+
+                    sy += 6;
+                    doc.line(sx, sy - 3.5, sx + sColW, sy - 3.5);
+                    doc.setFont("helvetica", "bold");
+                    doc.text("Passo Mensola: ", sx + 2.5, sy);
+                    doc.setFont("helvetica", "normal");
+                    doc.text(`${s.passo}`, sx + 24, sy);
+
+                    sy += 4.5;
+                    doc.setFont("helvetica", "bold");
+                    doc.text("Collo Morto: ", sx + 2.5, sy);
+                    doc.setFont("helvetica", "normal");
+                    doc.text(`${s.collo}`, sx + 21, sy);
+                });
+
+                y += sBoxH + 2;
+
+                if (d.noteRilievo) {
+                    const noteLines = doc.splitTextToSize(`NOTE GENERALI RILIEVO: ${d.noteRilievo}`, contentW - 6);
+                    const noteH = Math.max(10, noteLines.length * 4 + 4);
+                    if (y + noteH > pageH - 10) {
+                        doc.addPage();
+                        y = 12;
+                    }
+                    doc.setDrawColor(...borderCol);
+                    doc.setFillColor(...lightBg);
+                    doc.rect(margin, y, contentW, noteH, "FD");
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(7.5);
+                    doc.setTextColor(...darkText);
+                    doc.text(noteLines, margin + 3, y + 4.5);
+                    y += noteH + 3;
+                }
+
+                // --- 6. ALLEGATI FOTOGRAFICI CON DIDASCALIA E GPS ---
+                if (attachedPhotos.length > 0) {
+                    doc.addPage();
+                    y = 12;
+                    drawSectionHeader(`6. Documentazione Fotografica (${attachedPhotos.length} foto)`);
+                    y += 3;
+
+                    const photoSlotH = 122;
+                    const maxImgW = contentW - 6;
+                    const maxImgH = 100;
+
+                    attachedPhotos.forEach((photo, idx) => {
+                        if (idx > 0 && idx % 2 === 0) {
+                            doc.addPage();
+                            y = 12;
+                            drawSectionHeader("6. Documentazione Fotografica (Continua)");
+                            y += 3;
+                        }
+
+                        doc.setDrawColor(...borderCol);
+                        doc.setFillColor(248, 250, 252);
+                        doc.rect(margin, y, contentW, photoSlotH, "FD");
+
+                        const ratio = Math.min(maxImgW / photo.width, maxImgH / photo.height);
+                        const drawW = photo.width * ratio;
+                        const drawH = photo.height * ratio;
+                        const imgX = margin + (contentW - drawW) / 2;
+                        const imgY = y + 3 + (maxImgH - drawH) / 2;
+
+                        doc.addImage(photo.dataUrl, "JPEG", imgX, imgY, drawW, drawH);
+
+                        const gpsStr = formatGpsText(photo);
+                        const barH = gpsStr ? 14 : 11;
+                        doc.setFillColor(...navy);
+                        doc.rect(margin, y + photoSlotH - barH, contentW, barH, "F");
+                        doc.setTextColor(255, 255, 255);
+                        doc.setFont("helvetica", "bold");
+                        doc.setFontSize(8.5);
+                        const captionText = photo.caption ? `FOTO #${idx + 1}: ${photo.caption}` : `FOTO #${idx + 1}`;
+                        doc.text(captionText.substring(0, 95), margin + 3, y + photoSlotH - barH + 5);
+
+                        if (gpsStr) {
+                            doc.setFont("helvetica", "normal");
+                            doc.setFontSize(7.5);
+                            doc.setTextColor(167, 243, 208);
+                            doc.text(`Coordinate GPS: ${gpsStr}`, margin + 3, y + photoSlotH - barH + 10.5);
+                        }
+
+                        y += photoSlotH + 5;
+                    });
+                }
+
+                // Numerazione pagine
+                const totalPages = doc.internal.getNumberOfPages();
+                for (let p = 1; p <= totalPages; p++) {
+                    doc.setPage(p);
+                    doc.setFontSize(7);
+                    doc.setTextColor(100, 116, 139);
+                    doc.text(`Scheda Rilievi - Pagina ${p} di ${totalPages}`, pageW / 2, pageH - 4, { align: "center" });
+                }
+
+                const sanitizeFilePart = (str) => (str || "").trim().replace(/[\/\\:*?"<>|]/g, "_");
+                const idCrit = sanitizeFilePart(d.idCriticita);
+                const dorsale = sanitizeFilePart(d.dorsale);
+
+                let baseName = "Scheda_Rilievi";
+                if (idCrit && dorsale) {
+                    baseName = `${idCrit} - ${dorsale}`;
+                } else if (idCrit || dorsale) {
+                    baseName = idCrit || dorsale;
+                }
+
+                const filename = `${baseName}.pdf`;
+
+                doc.save(filename);
+                showToast("PDF generato e scaricato!");
+            } catch (error) {
+                console.error("Errore generazione PDF:", error);
+                showModal("Errore Esportazione PDF", "Si è verificato un problema durante la creazione del PDF. Prova a ridurre il numero di foto o usa il tasto Stampa.", false);
+            }
+        }
+
+        /**
+         * MODALE & TOAST
+         */
+        function showModal(title, message, hasCancel, onConfirm) {
+            const modal = document.getElementById("custom-modal");
+            document.getElementById("modal-title").textContent = title;
+            document.getElementById("modal-message").textContent = message;
+
+            const cancelBtn = document.getElementById("modal-cancel");
+            const confirmBtn = document.getElementById("modal-confirm");
+
+            cancelBtn.style.display = hasCancel ? "inline-block" : "none";
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+
+            const close = () => {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            };
+
+            cancelBtn.onclick = close;
+            confirmBtn.onclick = () => {
+                close();
+                if (onConfirm) onConfirm();
+            };
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-text").textContent = msg;
+            toast.classList.remove("hidden");
+            toast.classList.add("flex");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add("hidden");
+                toast.classList.remove("flex");
+            }, 2800);
+        }
+    </script>
+</body>
+</html>
