@@ -1588,8 +1588,15 @@
                 doc.text(`CAMPATA 1-2: ${d.campata12 || "-"}          |          CAMPATA 2-3: ${d.campata23 || "-"}`, margin + 3, y + 4.8);
                 y += 7;
 
+                const hasAnySostegnoPhoto = [1, 2, 3].some(num => Boolean(sostegnoPhotos[num]));
                 const sColW = contentW / 3;
-                const sBoxH = 38;
+                const sBoxH = hasAnySostegnoPhoto ? 63 : 38;
+
+                if (y + sBoxH > pageH - 10) {
+                    doc.addPage();
+                    y = 12;
+                }
+
                 d.sostegniData.forEach((s, i) => {
                     const sx = margin + i * sColW;
                     doc.setDrawColor(...borderCol);
@@ -1641,6 +1648,35 @@
                     doc.text("Collo Morto: ", sx + 2.5, sy);
                     doc.setFont("helvetica", "normal");
                     doc.text(`${s.collo}`, sx + 21, sy);
+
+                    if (hasAnySostegnoPhoto) {
+                        const photoBoxY = y + 38.5;
+                        const photoBoxH = 22.5;
+                        const photoBoxW = sColW - 5;
+                        const photoBoxX = sx + 2.5;
+                        doc.setDrawColor(...borderCol);
+                        doc.setFillColor(248, 250, 252);
+                        doc.rect(photoBoxX, photoBoxY, photoBoxW, photoBoxH, "FD");
+
+                        const sp = sostegnoPhotos[s.num];
+                        if (sp && sp.dataUrl && sp.width && sp.height) {
+                            const pad = 1.2;
+                            const maxW = photoBoxW - pad * 2;
+                            const maxH = photoBoxH - pad * 2;
+                            const ratio = Math.min(maxW / sp.width, maxH / sp.height);
+                            const drawW = sp.width * ratio;
+                            const drawH = sp.height * ratio;
+                            const imgX = photoBoxX + (photoBoxW - drawW) / 2;
+                            const imgY = photoBoxY + (photoBoxH - drawH) / 2;
+                            doc.addImage(sp.dataUrl, "JPEG", imgX, imgY, drawW, drawH);
+                        } else {
+                            doc.setFont("helvetica", "normal");
+                            doc.setFontSize(6.5);
+                            doc.setTextColor(148, 163, 184);
+                            doc.text("Nessuna foto", photoBoxX + photoBoxW / 2, photoBoxY + photoBoxH / 2 + 1.5, { align: "center" });
+                            doc.setTextColor(...darkText);
+                        }
+                    }
                 });
 
                 y += sBoxH + 2;
